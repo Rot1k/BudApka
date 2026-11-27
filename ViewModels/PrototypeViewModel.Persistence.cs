@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace BudApka;
 
 internal sealed record DraftSnapshot
@@ -36,6 +38,15 @@ internal sealed record OrderSnapshot
     public string RecordedVisitText { get; init; } = "";
     public VisitProposal? VisitProposal { get; init; }
     public MasterReview? Review { get; init; }
+
+    // Read reviews saved before the order snapshot stored a MasterReview.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? HasReview { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Rating { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ReviewText { get; init; }
+
     public string ClientMessageDraft { get; init; } = "";
     public string MasterMessageDraft { get; init; } = "";
 }
@@ -238,6 +249,20 @@ internal sealed partial class PrototypeViewModel
         order.Offers.Clear();
         order.Offers.AddRange(item.Offers);
         order.SelectedMaster = order.Offers.Find(offer => offer.Id == item.SelectedMasterId);
+        if (order.Review == null && order.Status == OrderStatus.Completed && item.HasReview == true
+            && order.SelectedMaster is { } master && item.Rating is >= 1 and <= 5)
+        {
+            string text = item.ReviewText ?? "";
+            bool isDemo = item.Request.Title.StartsWith("Тест · ", StringComparison.Ordinal)
+                && text == "Тестовий відгук про виконану роботу.";
+            order.Review = new MasterReview(master.Id, item.Rating.Value, text, null, isDemo);
+        }
+
+        if (order.MasterReportedCompletion)
+        {
+            CloseVisitProposalForCompletion(order);
+        }
+
         order.Messages.AddRange(item.Messages);
         order.SetMessageDraft(AccountMode.Client, item.ClientMessageDraft);
         order.SetMessageDraft(AccountMode.Master, item.MasterMessageDraft);

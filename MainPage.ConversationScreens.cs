@@ -242,6 +242,8 @@ public partial class MainPage
             VisitProposalStatus.Pending => "Очікує вашої відповіді.",
             VisitProposalStatus.Accepted => "Підтверджено. Час візиту оновлено.",
             VisitProposalStatus.Declined => "Відхилено. Чинний час не змінився.",
+            VisitProposalStatus.ClosedForCompletion =>
+                "Пропозицію закрито. Майстер повідомив про виконання роботи.",
             _ => "Пропозицію скасовано.",
         }, 14));
 

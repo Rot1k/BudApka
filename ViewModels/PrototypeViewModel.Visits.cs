@@ -6,6 +6,7 @@ public enum VisitProposalStatus
     Accepted,
     Declined,
     Withdrawn,
+    ClosedForCompletion,
 }
 
 /// <summary>A new visit time suggested in chat. The current time stays until it is accepted.</summary>
@@ -64,7 +65,8 @@ internal sealed partial class PrototypeViewModel
     public bool RespondToVisitProposal(RepairOrder order, bool accept)
     {
         if (order.VisitProposal is not { Status: VisitProposalStatus.Pending } proposal
-            || proposal.ProposedBy == Mode || !order.IsLocalMasterSelected || !CanChat(order))
+            || proposal.ProposedBy == Mode || !order.IsLocalMasterSelected || !CanChat(order)
+            || order.MasterReportedCompletion)
         {
             return false;
         }
@@ -99,6 +101,14 @@ internal sealed partial class PrototypeViewModel
         AddVisitMessage(order, "Скасовую пропозицію часу " + proposal.Text + ".");
         NotifyAll();
         return true;
+    }
+
+    private static void CloseVisitProposalForCompletion(RepairOrder order)
+    {
+        if (order.VisitProposal is { Status: VisitProposalStatus.Pending } proposal)
+        {
+            order.VisitProposal = proposal with { Status = VisitProposalStatus.ClosedForCompletion };
+        }
     }
 
     private static bool IsValidVisit(DateTime date, string window) =>

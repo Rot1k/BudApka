@@ -1,6 +1,6 @@
 namespace BudApka;
 
-public sealed record MasterReview(string MasterId, int Rating, string Text, DateTime CreatedAt,
+public sealed record MasterReview(string MasterId, int Rating, string Text, DateTime? CreatedAt,
     bool IsDemo = false);
 
 internal sealed record MasterReviewItem(int RequestId, string Category, MasterReview Review);

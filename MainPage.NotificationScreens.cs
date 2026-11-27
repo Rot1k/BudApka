@@ -40,7 +40,9 @@ public partial class MainPage
             var order = _viewModel.FindOrder(notification.RequestId);
             if (order != null && notification.OpensOrderDetails)
             {
-                string action = notification.Recipient == AccountMode.Master
+                bool opensInvitation = notification.Recipient == AccountMode.Master
+                    && !order.IsLocalMasterSelected && order.Invitation != null;
+                string action = opensInvitation
                     ? "Переглянути запрошення" : "Відкрити замовлення";
                 content.Add(CreateButton(action, false, () =>
                     OpenNotification(() => _viewModel.OpenOrder(order, "OrderDetails")),

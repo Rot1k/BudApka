@@ -227,6 +227,7 @@ internal sealed partial class PrototypeViewModel : INotifyPropertyChanged
         }
 
         order.MasterReportedCompletion = true;
+        CloseVisitProposalForCompletion(order);
         _notifications.Add(new(order.Request.Id, AccountMode.Client,
             "Майстер повідомив, що роботу виконано", order.Request.Category)
         {

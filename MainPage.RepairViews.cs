@@ -80,8 +80,12 @@ public partial class MainPage
     {
         var content = new VerticalStackLayout { Spacing = 4 };
         content.Add(WithIcon("star", Body($"{review.Rating} із 5", 14)));
-        string date = review.CreatedAt.ToString("d", CultureInfo.GetCultureInfo("uk-UA"));
-        content.Add(Body($"№{requestId} · {category} · {date}", 14, true));
+        string details = $"№{requestId} · {category}";
+        if (review.CreatedAt is DateTime date)
+        {
+            details += " · " + date.ToString("d", CultureInfo.GetCultureInfo("uk-UA"));
+        }
+        content.Add(Body(details, 14, true));
         bool hasText = review.Text.Length > 0;
         content.Add(Body(hasText ? review.Text : "Без тексту", 14, !hasText));
         if (review.IsDemo)
