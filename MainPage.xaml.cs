@@ -40,9 +40,13 @@ public partial class MainPage : ContentPage
         RestoreState();
         _viewModel.PropertyChanged += (_, _) => MainThread.BeginInvokeOnMainThread(Render);
         if (Application.Current != null)
-            Application.Current.RequestedThemeChanged += (_, _) => Render();
+        {
+            Application.Current.RequestedThemeChanged += OnRequestedThemeChanged;
+        }
         Render();
     }
+
+    void OnRequestedThemeChanged(object? sender, AppThemeChangedEventArgs args) => Render();
 
     void Render()
     {
@@ -203,7 +207,7 @@ public partial class MainPage : ContentPage
         var next = IsDarkTheme ? AppTheme.Light : AppTheme.Dark;
         app.UserAppTheme = next;
         Microsoft.Maui.Storage.Preferences.Default.Set(
-            "budapka-theme",
+            App.ThemePreferenceKey,
             next == AppTheme.Dark ? "dark" : "light"
         );
         Render();

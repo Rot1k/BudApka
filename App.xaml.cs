@@ -4,11 +4,13 @@ namespace BudApka
 {
     public partial class App : Application
     {
+        internal const string ThemePreferenceKey = "budapka-theme";
+
         public App()
         {
             InitializeComponent();
             UserAppTheme =
-                Microsoft.Maui.Storage.Preferences.Default.Get("budapka-theme", "light") == "dark"
+                Microsoft.Maui.Storage.Preferences.Default.Get(ThemePreferenceKey, "light") == "dark"
                     ? AppTheme.Dark
                     : AppTheme.Light;
         }

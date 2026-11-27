@@ -67,7 +67,10 @@ public partial class MainPage
             : "Введіть суму в гривнях цілим числом більше нуля.";
     }
 
-    View WithIcon(string icon, View content, bool onAccent = false)
+    View WithIcon(string icon, View content, bool onAccent = false) =>
+        WithIcon(new Image { Source = Icon(icon, onAccent) }, content);
+
+    static View WithIcon(Image icon, View content)
     {
         var row = new Grid
         {
@@ -78,14 +81,11 @@ public partial class MainPage
             },
             ColumnSpacing = 8,
         };
-        row.Add(new Image
-        {
-            Source = Icon(icon, onAccent),
-            WidthRequest = 24,
-            HeightRequest = 24,
-            VerticalOptions = LayoutOptions.Center,
-            InputTransparent = true,
-        });
+        icon.WidthRequest = 24;
+        icon.HeightRequest = 24;
+        icon.VerticalOptions = LayoutOptions.Center;
+        icon.InputTransparent = true;
+        row.Add(icon);
         row.Add(content, 1, 0);
         return row;
     }

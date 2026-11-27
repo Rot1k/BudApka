@@ -153,11 +153,10 @@ public partial class MainPage
         };
         picker.SelectedIndexChanged += (_, _) =>
         {
-            filter.CategoryId = picker.SelectedIndex > 0 ? categories[picker.SelectedIndex - 1].Id
-                : "";
+            filter.CategoryId = SelectedCategory() ?? "";
             update?.Invoke();
         };
-        page.Add(picker);
+        page.Add(WithCategoryPickerIcon(picker, SelectedCategory));
         page.Add(Body("Статуси", 14));
         var chips = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
         foreach (var status in statuses)
@@ -176,6 +175,9 @@ public partial class MainPage
             chips.Add(chip);
         }
         page.Add(chips);
+
+        string? SelectedCategory() =>
+            picker.SelectedIndex > 0 ? categories[picker.SelectedIndex - 1].Id : null;
     }
 
     Button FilterChip(string label, bool selected, Action? action = null)

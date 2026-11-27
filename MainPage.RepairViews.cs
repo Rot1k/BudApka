@@ -24,14 +24,32 @@ public partial class MainPage
         }
     }
 
-    static string? RepairCategoryIcon(string id) => id switch
+    static string RepairCategoryIcon(string? id) => id switch
     {
         "plumbing" => "water",
         "electrical" => "bolt",
+        "climate" => "fan",
         "appliances" => "appliance",
-        "handyman" or "construction" => "tools",
-        _ => null,
+        "handyman" => "tools",
+        "furniture" => "armchair",
+        "painting" => "paint_roller",
+        "flooring" => "tiles",
+        "windows" => "door_open",
+        "construction" => "brick_wall",
+        "demolition" => "pickaxe",
+        RepairCatalog.Other => "more",
+        _ => "filter",
     };
+
+    View WithCategoryPickerIcon(Picker picker, Func<string?> selectedCategory)
+    {
+        var image = new Image();
+        UpdateIcon();
+        picker.SelectedIndexChanged += (_, _) => UpdateIcon();
+        return WithIcon(image, picker);
+
+        void UpdateIcon() => image.Source = Icon(RepairCategoryIcon(selectedCategory()));
+    }
 
     View MasterStatsView(string masterId)
     {

@@ -18,6 +18,12 @@ public partial class MainPage
             r.Add(CreateButton("Заповнити тестовими даними", false,
                 _viewModel.SeedDebugData, "tools"));
         }
+
+        var resetButton = CreateAsyncButton("Скинути дані", false, ResetDebugStateAsync);
+        resetButton.FontSize = 14;
+        resetButton.HeightRequest = 48;
+        resetButton.HorizontalOptions = LayoutOptions.Start;
+        r.Add(resetButton);
 #endif
         r.Add(CreateButton(
             _viewModel.HasRequestDraft ? "Продовжити заявку" : "Створити заявку",
@@ -324,7 +330,7 @@ public partial class MainPage
             if (!expanded && RepairCatalog.Find(_viewModel.CategoryId) is { } category)
             {
                 categorySummary.Add(SelectionRow(category.Name, true,
-                    () => SetCategoryListExpanded(true), RepairCategoryIcon(category.Id) ?? "tools"));
+                    () => SetCategoryListExpanded(true), RepairCategoryIcon(category.Id)));
                 categorySummary.Add(CreateButton("Змінити категорію", false,
                     () => SetCategoryListExpanded(true)));
             }

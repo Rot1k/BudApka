@@ -37,6 +37,32 @@ internal sealed class LocalStateStore
         return TryRead(_statePath) ?? TryRead(_backupPath);
     }
 
+#if DEBUG
+    public bool Reset(long sequence)
+    {
+        lock (_writeLock)
+        {
+            // Delete the backup first so a successful reset cannot restore an older snapshot.
+            if (!TryDelete(_tempPath) || !TryDelete(_backupPath) || !TryDelete(_statePath))
+            {
+                return false;
+            }
+
+            _lastSavedSequence = sequence;
+            try
+            {
+                DeleteUnusedPhotos([]);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Debug.WriteLine($"BudApka photos could not be cleaned up: {exception.Message}");
+            }
+
+            return true;
+        }
+    }
+#endif
+
     /// <summary>Writes the snapshot unless a newer one has already been saved.</summary>
     public bool Save(PrototypeSnapshot snapshot, long sequence)
     {
@@ -157,16 +183,18 @@ internal sealed class LocalStateStore
         }
     }
 
-    private static void TryDelete(string path)
+    private static bool TryDelete(string path)
     {
         try
         {
             File.Delete(path);
+            return true;
         }
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException)
         {
             Debug.WriteLine($"BudApka file {path} was not deleted: {exception.Message}");
+            return false;
         }
     }
 }

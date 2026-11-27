@@ -96,7 +96,8 @@ public partial class MainPage
             customField.IsVisible = category.SelectedItem is RepairCategory { Id: RepairCatalog.Other };
         };
         page.Add(Body("Категорія", 14));
-        page.Add(category);
+        page.Add(WithCategoryPickerIcon(category,
+            () => (category.SelectedItem as RepairCategory)?.Id));
         page.Add(categoryError);
         page.Add(customField);
 
@@ -135,7 +136,7 @@ public partial class MainPage
             .Concat(RepairCatalog.Categories.Select(item => item.Name)).ToArray();
         var filter = new Picker { ItemsSource = categories, SelectedIndex = 0 };
         var results = new VerticalStackLayout { Spacing = 12 };
-        page.Add(filter);
+        page.Add(WithCategoryPickerIcon(filter, SelectedCategory));
         page.Add(results);
         filter.SelectedIndexChanged += (_, _) => RefreshResults();
         RefreshResults();
@@ -144,8 +145,7 @@ public partial class MainPage
         void RefreshResults()
         {
             results.Children.Clear();
-            string? categoryId = filter.SelectedIndex > 0
-                ? RepairCatalog.Categories[filter.SelectedIndex - 1].Id : null;
+            string? categoryId = SelectedCategory();
             foreach (var service in _viewModel.ServiceCards
                 .Where(item => categoryId == null || item.CategoryId == categoryId))
             {
@@ -169,6 +169,9 @@ public partial class MainPage
                 results.Add(Body("Опублікованих послуг поки немає.", 14, true));
             }
         }
+
+        string? SelectedCategory() => filter.SelectedIndex > 0
+            ? RepairCatalog.Categories[filter.SelectedIndex - 1].Id : null;
     }
 
     void OpenNewRequest(ServiceCard? service)
