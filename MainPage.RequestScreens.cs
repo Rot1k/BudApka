@@ -12,7 +12,7 @@ public partial class MainPage
             "Майстер для вашого дому",
             "Опишіть проблему своїми словами. Ви самі оберете, кому довірити ремонт."
         );
-#if DEBUG
+#if DEBUG && !USABILITY_TEST
         if (!_viewModel.HasDebugData)
         {
             r.Add(CreateButton("Заповнити тестовими даними", false,

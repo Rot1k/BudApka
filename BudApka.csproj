@@ -35,6 +35,14 @@
         <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
     </PropertyGroup>
 
+    <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0-android' and '$(UsabilityTestBuild)' == 'true'">
+        <ApplicationTitle>BudApka Lab 4</ApplicationTitle>
+        <ApplicationId>com.companyname.budapka.lab4</ApplicationId>
+        <DefineConstants>$(DefineConstants);USABILITY_TEST</DefineConstants>
+        <AndroidPackageFormats>apk</AndroidPackageFormats>
+        <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    </PropertyGroup>
+
     <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0-windows10.0.19041.0'">
         <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
         <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>

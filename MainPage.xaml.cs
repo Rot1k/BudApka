@@ -119,6 +119,11 @@ public partial class MainPage : ContentPage
             FontAttributes = FontAttributes.Bold,
             TextColor = ThemeColor("#202823", "#F4F7FB"),
         };
+#if USABILITY_TEST
+        var scenarioGesture = new TapGestureRecognizer { NumberOfTapsRequired = 2 };
+        scenarioGesture.Tapped += async (_, _) => await ShowUsabilityScenariosAsync();
+        title.GestureRecognizers.Add(scenarioGesture);
+#endif
         var sub = new Label
         {
             Text =
