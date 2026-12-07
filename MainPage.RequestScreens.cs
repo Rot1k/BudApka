@@ -12,6 +12,12 @@ public partial class MainPage
             "Майстер для вашого дому",
             "Опишіть проблему своїми словами. Ви самі оберете, кому довірити ремонт."
         );
+        r.Add(CreateButton(
+            _viewModel.HasRequestDraft ? "Продовжити заявку" : "Створити заявку",
+            true,
+            () => _viewModel.CurrentScreen = "NewRequest",
+            "plus"
+        ));
 #if DEBUG
         if (!_viewModel.HasDebugData)
         {
@@ -19,12 +25,6 @@ public partial class MainPage
                 _viewModel.SeedDebugData, "tools"));
         }
 #endif
-        r.Add(CreateButton(
-            _viewModel.HasRequestDraft ? "Продовжити заявку" : "Створити заявку",
-            true,
-            () => _viewModel.CurrentScreen = "NewRequest",
-            "plus"
-        ));
         if (_viewModel.HasOrder)
         {
             r.Add(CreateButton("Мої замовлення", false, () =>
@@ -79,40 +79,6 @@ public partial class MainPage
                 StrokeShape = new RoundRectangle { CornerRadius = 16 },
                 Padding = 16,
                 Content = how,
-            }
-        );
-        var equipment = new VerticalStackLayout { Spacing = 10 };
-        equipment.Add(
-            new Label
-            {
-                Text = "Моя техніка",
-                FontFamily = "Manrope",
-                FontSize = 18,
-                FontAttributes = FontAttributes.Bold,
-                TextColor = ThemeColor("#202823", "#F4F7FB"),
-            }
-        );
-        equipment.Add(
-            Body(
-                "Збережіть дані приладу, якщо це зручно. Паспорт не потрібен для створення заявки."
-            )
-        );
-        equipment.Add(
-            CreateButton("Переглянути техніку", false, () =>
-            {
-                _equipmentReturnScreen = "Home";
-                _viewModel.CurrentScreen = "Equipment";
-            })
-        );
-        r.Add(
-            new Border
-            {
-                BackgroundColor = ThemeColor("#FFFFFF", "#202833"),
-                Stroke = ThemeColor("#E3E7DF", "#344151"),
-                StrokeThickness = 1,
-                StrokeShape = new RoundRectangle { CornerRadius = 16 },
-                Padding = 16,
-                Content = equipment,
             }
         );
         r.Add(Body("Точну адресу побачить лише обраний майстер.", 14, true));
@@ -287,9 +253,11 @@ public partial class MainPage
                     FontAttributes = FontAttributes.Bold,
                     TextColor = ThemeColor("#202823", "#F4F7FB"),
                 },
-                Body(EquipmentSummary(_viewModel.DraftEquipment), 14, true),
-                CreateButton(_viewModel.DraftEquipment == null ? "Прикріпити паспорт"
-                    : "Замінити паспорт", false, () =>
+                Body(_viewModel.DraftEquipment is { } attached
+                    ? EquipmentSummary(attached)
+                    : "Можете перейти до адреси без даних приладу.", 14, true),
+                CreateButton(_viewModel.DraftEquipment == null ? "Обрати свій прилад"
+                    : "Замінити прилад", false, () =>
                 {
                     _equipmentReturnScreen = "NewRequest";
                     _viewModel.CurrentScreen = "Equipment";

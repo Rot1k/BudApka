@@ -104,12 +104,20 @@ public partial class MainPage
 
     View Equipment()
     {
-        var r = Root(
-            "Моя техніка",
-            "Добровільний довідник для ремонту. Заявку можна створити без нього."
-        );
-        r.Add(CreateButton(_equipmentReturnScreen == "NewRequest" ? "Назад до заявки"
-            : "Назад", false, () => _viewModel.CurrentScreen = _equipmentReturnScreen));
+        bool selectingForRequest = _equipmentReturnScreen == "NewRequest";
+        var r = selectingForRequest
+            ? Root("Оберіть прилад", "Дані техніки в заявці необов’язкові.")
+            : Root("Моя техніка", "Тут зберігаються паспорти ваших приладів.");
+        string backLabel = selectingForRequest
+            ? _viewModel.DraftEquipment == null ? "Повернутися без приладу" : "Назад до заявки"
+            : "Назад до профілю";
+        r.Add(CreateButton(backLabel, false,
+            () => _viewModel.CurrentScreen = _equipmentReturnScreen));
+        if (_viewModel.Equipment.Count == 0)
+        {
+            r.Add(Body("Збережених приладів поки немає.", 14, true));
+        }
+
         foreach (var item in _viewModel.Equipment)
         {
             var card = new VerticalStackLayout
@@ -145,7 +153,7 @@ public partial class MainPage
                 card.Insert(card.Children.Count - 2, Body("Додаткова інформація", 14, true));
                 card.Insert(card.Children.Count - 2, Body(item.Notes));
             }
-            if (_equipmentReturnScreen == "NewRequest")
+            if (selectingForRequest)
             {
                 card.Add(CreateButton("Вибрати для заявки", true, () =>
                 {
