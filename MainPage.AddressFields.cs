@@ -71,9 +71,8 @@ public partial class MainPage
         if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()
             || OperatingSystem.IsMacCatalyst())
         {
-            AddMapOptions(page, locationOptions, streetOptions, () => controls.Region.SelectedItem as AddressPlace,
-                () => controls.City.SelectedItem as AddressPlace, () => street!, () => building!,
-                controls.SelectMapPlace);
+            AddMapOptions(page, locationOptions, streetOptions, controls.Region, controls.City,
+                street!, building!, controls.SelectMapPlace);
         }
     }
 

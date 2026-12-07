@@ -340,7 +340,7 @@ public partial class MainPage : ContentPage
                     _viewModel.CurrentScreen = "Address";
                 }
             }),
-            "Address" => WorkflowFooter("Перевірити заявку", ReviewAddress),
+            "Address" => WorkflowFooter("Далі · перевірити заявку", ReviewAddress),
             "ReviewRequest" or "SignIn" or "MasterActivation" => new ContentView
             {
                 HeightRequest = 0,
