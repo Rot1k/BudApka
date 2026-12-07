@@ -99,6 +99,7 @@ public partial class MainPage
         _viewModel.CurrentScreen switch
         {
             "NewRequest" => NewRequest(),
+            RequestAttachmentsScreen => RequestAttachments(),
             "Address" => Address(),
             "ReviewRequest" => ReviewRequest(),
             "SignIn" => SignIn(),

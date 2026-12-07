@@ -333,13 +333,16 @@ public partial class MainPage : ContentPage
     View Footer() =>
         _viewModel.CurrentScreen switch
         {
-            "NewRequest" => WorkflowFooter("Далі · адреса", () =>
+            "NewRequest" => WorkflowFooter("Далі · фото й техніка", () =>
             {
                 if (_validateRequestDetails?.Invoke() == true)
                 {
-                    _viewModel.CurrentScreen = "Address";
+                    _viewModel.CurrentScreen = RequestAttachmentsScreen;
                 }
             }),
+            RequestAttachmentsScreen => WorkflowFooter("Далі · адреса",
+                () => _viewModel.CurrentScreen = "Address",
+                () => _viewModel.CurrentScreen = "NewRequest"),
             "Address" => WorkflowFooter("Далі · перевірити заявку", ReviewAddress),
             "ReviewRequest" or "SignIn" or "MasterActivation" => new ContentView
             {
@@ -357,7 +360,7 @@ public partial class MainPage : ContentPage
         }
     }
 
-    View WorkflowFooter(string text, Action action)
+    View WorkflowFooter(string text, Action action, Action? goBack = null)
     {
         var grid = new Grid
         {
@@ -367,7 +370,18 @@ public partial class MainPage : ContentPage
         };
         var button = ButtonStyle(text, true);
         BindButtonAction(button, action);
-        grid.Add(button, 0, 0);
+        if (goBack == null)
+        {
+            grid.Add(button);
+        }
+        else
+        {
+            grid.ColumnDefinitions.Add(new(GridLength.Auto));
+            grid.ColumnDefinitions.Add(new(GridLength.Star));
+            grid.ColumnSpacing = 8;
+            grid.Add(CreateButton("Назад", false, goBack), 0, 0);
+            grid.Add(button, 1, 0);
+        }
         return grid;
     }
 

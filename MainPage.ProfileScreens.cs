@@ -104,7 +104,7 @@ public partial class MainPage
 
     View Equipment()
     {
-        bool selectingForRequest = _equipmentReturnScreen == "NewRequest";
+        bool selectingForRequest = _equipmentReturnScreen == RequestAttachmentsScreen;
         var r = selectingForRequest
             ? Root("Оберіть прилад", "Дані техніки в заявці необов’язкові.")
             : Root("Моя техніка", "Тут зберігаються паспорти ваших приладів.");
