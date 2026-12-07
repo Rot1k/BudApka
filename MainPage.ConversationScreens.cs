@@ -161,6 +161,7 @@ public partial class MainPage
                 }
             )
         );
+        r.Add(Card(VisitSection(order)));
         r.Add(Body("Демо-чат · повідомлення зберігаються в цій сесії.", 14, true));
         var messages = new VerticalStackLayout { Spacing = 12 };
         foreach (var message in order.Messages)
@@ -186,7 +187,10 @@ public partial class MainPage
             {
                 messages.Add(ChatBubble(order.Messages[^1]));
                 entry.Text = "";
-                feedback.Text = "Додано до демо-чату.";
+                feedback.Text = _viewModel.CanRecordVisit(order)
+                    && order.RecordedVisitText.Length == 0
+                    ? "Повідомлення додано. Після домовленості збережіть час візиту."
+                    : "Додано до демо-чату.";
                 feedback.IsVisible = true;
                 SemanticScreenReader.Default.Announce(feedback.Text);
             }
@@ -195,25 +199,27 @@ public partial class MainPage
         r.Add(send);
         r.Add(feedback);
 
-        r.Add(VisitSection(order));
         return r;
     }
 
     View VisitSection(RepairOrder order)
     {
         var section = new VerticalStackLayout { Spacing = 8 };
-        section.Add(Body(order.RecordedVisitText.Length > 0
+        bool canRecord = _viewModel.CanRecordVisit(order);
+        bool hasRecordedVisit = order.RecordedVisitText.Length > 0;
+        section.Add(Body(hasRecordedVisit
             ? "Час візиту: " + order.RecordedVisitText
-            : "Час візиту ще не погоджено.", 14));
+            : canRecord ? "Час візиту ще не збережено." : "Час візиту ще не погоджено.", 14));
 
         if (order.VisitProposal is { } proposal)
         {
             section.Add(VisitProposalCard(order, proposal));
         }
 
-        if (_viewModel.CanRecordVisit(order))
+        if (canRecord)
         {
-            section.Add(CreateButton("Час візиту", true, () =>
+            string title = hasRecordedVisit ? "Змінити час візиту" : "Зберегти час візиту";
+            section.Add(CreateButton(title, true, () =>
                 _viewModel.CurrentScreen = "VisitDetails", "calendar"));
         }
         else if (_viewModel.CanProposeVisit(order))
