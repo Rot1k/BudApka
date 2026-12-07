@@ -176,6 +176,7 @@ public partial class MainPage
         return r;
     }
 
+#if DEBUG
     static readonly RepairRequest[] DemoRequests =
     [
         new(2051, "plumbing", "Сантехніка", "Заміна сифона",
@@ -186,6 +187,7 @@ public partial class MainPage
             "Потрібно пофарбувати стіни в кімнаті.", "Пофарбувати стіни", "",
             new("UA80000000000093317", "UA80000000000093317-city", "", "Київ"), null),
     ];
+#endif
 
     View Available()
     {
@@ -228,8 +230,10 @@ public partial class MainPage
 
         var requests = _viewModel.Orders
             .Where(order => order.Status is OrderStatus.Submitted or OrderStatus.HasResponses)
-            .Select(order => order.Request)
-            .Concat(DemoRequests);
+            .Select(order => order.Request);
+#if DEBUG
+        requests = requests.Concat(DemoRequests);
+#endif
 
         var results = requests.Where(request => region.Includes(request.Area)
             && (filter.RegionCode.Length == 0 || filter.Includes(request.Area))

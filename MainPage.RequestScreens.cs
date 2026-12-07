@@ -12,7 +12,7 @@ public partial class MainPage
             "Майстер для вашого дому",
             "Опишіть проблему своїми словами. Ви самі оберете, кому довірити ремонт."
         );
-#if DEBUG && !USABILITY_TEST
+#if DEBUG
         if (!_viewModel.HasDebugData)
         {
             r.Add(CreateButton("Заповнити тестовими даними", false,
@@ -549,8 +549,13 @@ public partial class MainPage
 
     View SignIn()
     {
+#if DEBUG
         var r = Root("Збережімо вашу заявку", "Чернетка залишиться на місці після входу.");
+#else
+        var r = Root("Телефон для заявки", "Вкажіть номер, за яким з вами можна зв’язатися.");
+#endif
         r.Add(PhoneField(_viewModel.Phone, value => _viewModel.Phone = value, required: true));
+#if DEBUG
         r.Add(
             LabeledField(
                 "Демо-код",
@@ -565,6 +570,7 @@ public partial class MainPage
             )
         );
         r.Add(Body("Демонстраційний вхід: реальне SMS не надсилається.", 14, true));
+#endif
         r.Add(
             Card(
                 new VerticalStackLayout

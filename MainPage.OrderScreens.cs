@@ -268,7 +268,11 @@ public partial class MainPage
             r.Add(OrderCard(order, AccountMode.Client));
         }
 
-        if (!AddDemoHistory(r, filter) && orders.Length == 0)
+        bool hasOrders = orders.Length > 0;
+#if DEBUG
+        hasOrders |= AddDemoHistory(r, filter);
+#endif
+        if (!hasOrders)
         {
             AddOrderEmptyState(r, filter);
         }
@@ -378,7 +382,11 @@ public partial class MainPage
             r.Add(OrderCard(order, AccountMode.Master));
         }
 
-        if (!AddDemoHistory(r, filter) && orders.Length == 0)
+        bool hasOrders = orders.Length > 0;
+#if DEBUG
+        hasOrders |= AddDemoHistory(r, filter);
+#endif
+        if (!hasOrders)
         {
             AddOrderEmptyState(r, filter);
         }
@@ -501,6 +509,7 @@ public partial class MainPage
         return Card(content);
     }
 
+#if DEBUG
     bool AddDemoHistory(VerticalStackLayout page, OrderFilter filter)
     {
         bool visible = false;
@@ -523,6 +532,7 @@ public partial class MainPage
         }
         return visible;
     }
+#endif
 
     void AddOrderEmptyState(VerticalStackLayout page, OrderFilter filter)
     {

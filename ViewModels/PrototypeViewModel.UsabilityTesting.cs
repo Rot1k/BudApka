@@ -1,4 +1,4 @@
-#if USABILITY_TEST
+#if DEBUG
 namespace BudApka;
 
 internal enum UsabilityScenario
