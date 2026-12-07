@@ -528,7 +528,7 @@ public partial class MainPage
             LabeledField(
                 "Демо-код",
                 _viewModel.Code,
-                "1234",
+                "",
                 "Для демонстрації введіть 1234.",
                 v => _viewModel.Code = v,
                 Keyboard.Numeric,
