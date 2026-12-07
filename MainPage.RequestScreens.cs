@@ -670,12 +670,52 @@ public partial class MainPage
             )
         );
         AddServiceRecommendations(r, order);
-        r.Add(
-            CreateButton("Переглянути пропозиції", true, () =>
-                _viewModel.OpenOrder(order, "Responses")
-            )
-        );
+        r.Add(MasterResponsesButton(order, true));
         return r;
+    }
+
+    View MasterResponsesButton(RepairOrder order, bool primary, Action? beforeOpen = null)
+    {
+        const string title = "Відповіді майстрів";
+        int count = order.Offers.Count;
+        string countText = count.ToString();
+        var button = CreateButton(title, primary, () =>
+        {
+            beforeOpen?.Invoke();
+            _viewModel.OpenOrder(order, "Responses");
+        });
+        SemanticProperties.SetDescription(button, $"{title}, кількість: {countText}");
+
+        var badge = new Border
+        {
+            BackgroundColor = primary
+                ? ThemeColor("#202823", "#202823")
+                : ThemeColor("#FFF5D6", "#3B3423"),
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 14 },
+            MinimumWidthRequest = 28,
+            MinimumHeightRequest = 28,
+            Padding = new Thickness(6, 0),
+            Margin = new Thickness(0, 0, 14, 0),
+            HorizontalOptions = LayoutOptions.End,
+            VerticalOptions = LayoutOptions.Center,
+            InputTransparent = true,
+            Content = new Label
+            {
+                Text = countText,
+                FontFamily = "Inter",
+                FontSize = 13,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = primary ? Colors.White : ThemeColor("#202823", "#FFD789"),
+                HorizontalTextAlignment = TextAlignment.Center,
+                VerticalTextAlignment = TextAlignment.Center,
+            },
+        };
+        AutomationProperties.SetExcludedWithChildren(badge, true);
+
+        // Reserve room for the badge without narrowing the native button's tap target.
+        button.Padding = new Thickness(16, 0, Math.Max(28, countText.Length * 10 + 12) + 22, 0);
+        return new Grid { Children = { button, badge } };
     }
 
     View Responses()

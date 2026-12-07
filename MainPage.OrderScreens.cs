@@ -470,8 +470,7 @@ public partial class MainPage
 
         if (client && order.Status == OrderStatus.HasResponses)
         {
-            content.Add(CreateButton("Переглянути відповіді", true, () =>
-                _viewModel.OpenOrder(order, "Responses")));
+            content.Add(MasterResponsesButton(order, true));
         }
 
         if (_viewModel.CanChat(order))
