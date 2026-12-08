@@ -1,4 +1,4 @@
-#if DEBUG
+#if DEBUG || USABILITY_TEST
 namespace BudApka;
 
 internal enum UsabilityScenario
@@ -35,7 +35,11 @@ internal sealed partial class PrototypeViewModel
         var category = RepairCatalog.Find("plumbing")!;
         var request = new RepairRequest(id, category.Id, category.Name, "Підтікає під мийкою",
             "Під кухонною мийкою збирається вода.", "", "", area, null);
-        var order = new RepairOrder(request, "вул. Тестова, 10");
+        var order = new RepairOrder(request, "вул. Тестова, 10")
+        {
+            Status = OrderStatus.HasResponses,
+        };
+        order.Offers.Add(CreateDemoOffer(category.Name));
         order.Offers.Add(new MasterOffer("lab4-iryna", "Ірина Савчук", category.Name, 6,
             "Можу приїхати завтра ввечері.", "1 400 грн", "master_iryna.jpg"));
         order.Offers.Add(new MasterOffer("lab4-maksym", "Максим Бойко", category.Name, 4,
@@ -51,5 +55,9 @@ internal sealed partial class PrototypeViewModel
 
         return order;
     }
+
+    private static MasterOffer CreateDemoOffer(string category) =>
+        new(DemoMasterId, "Олександр Коваль", category, 8,
+            "Можу взятися за роботу й уточнити деталі.", "1 200 грн", "master_oleksandr.jpg");
 }
 #endif

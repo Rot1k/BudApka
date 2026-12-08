@@ -38,6 +38,7 @@
     <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0-android' and '$(UsabilityTestBuild)' == 'true'">
         <ApplicationTitle>BudApka Lab 4</ApplicationTitle>
         <ApplicationId>com.companyname.budapka.lab4</ApplicationId>
+        <DefineConstants>$(DefineConstants);USABILITY_TEST</DefineConstants>
         <AndroidPackageFormats>apk</AndroidPackageFormats>
         <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     </PropertyGroup>

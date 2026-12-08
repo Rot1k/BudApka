@@ -1,4 +1,4 @@
-#if DEBUG
+#if DEBUG || USABILITY_TEST
 namespace BudApka;
 
 public partial class MainPage

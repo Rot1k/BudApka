@@ -234,8 +234,6 @@ internal sealed partial class PrototypeViewModel
             Review = item.Review,
         };
 
-        // The constructor adds a demo offer; the saved list replaces it.
-        order.Offers.Clear();
         order.Offers.AddRange(item.Offers);
         order.SelectedMaster = order.Offers.Find(offer => offer.Id == item.SelectedMasterId);
         order.Messages.AddRange(item.Messages);

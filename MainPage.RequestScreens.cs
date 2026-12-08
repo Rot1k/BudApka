@@ -622,7 +622,12 @@ public partial class MainPage
         }
 
 
-        var r = Root("Заявку створено", "Можна переглянути демонстраційні відповіді майстрів.");
+        bool hasResponses = order.Status == OrderStatus.HasResponses && order.Offers.Count > 0;
+        var r = Root("Заявку створено",
+            hasResponses ? null : "Відповіді з’являться в розділі «Заявки».");
+        r.Add(hasResponses
+            ? MasterResponsesButton(order, true)
+            : CreateButton("До моїх замовлень", true, () => _viewModel.CurrentScreen = "Orders"));
         var status = new VerticalStackLayout
         {
             Spacing = 8,
@@ -652,34 +657,7 @@ public partial class MainPage
                 Content = status,
             }
         );
-        r.Add(
-            Card(
-                new VerticalStackLayout
-                {
-                    Spacing = 8,
-                    Children =
-                    {
-                        new Label
-                        {
-                            Text = "Ви обираєте самі",
-                            FontFamily = "Manrope",
-                            FontSize = 18,
-                            FontAttributes = FontAttributes.Bold,
-                            TextColor = ThemeColor("#202823", "#F4F7FB"),
-                        },
-                        Body(
-                            string.Join(
-                                " ",
-                                "Порівняйте відповіді, профілі та оцінки майстрів.",
-                                "Автопризначення немає."
-                            )
-                        ),
-                    },
-                }
-            )
-        );
         AddServiceRecommendations(r, order);
-        r.Add(MasterResponsesButton(order, true));
         return r;
     }
 
