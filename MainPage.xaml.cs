@@ -50,6 +50,15 @@ public partial class MainPage : ContentPage
         bool screenChanged = _lastRenderedScreen != screen;
         if (screenChanged)
         {
+            if (BodyHost.Content?.GetVisualTreeDescendants()
+                .OfType<VisualElement>()
+                .FirstOrDefault(view => view.IsFocused && view is ITextInput) is { } focused
+                && focused is ITextInput textInput)
+            {
+                _ = textInput.HideSoftInputAsync(CancellationToken.None);
+                focused.Unfocus();
+            }
+
             TrackNavigation(screen);
             if (screen == "MasterActivation")
             {
