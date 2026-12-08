@@ -263,7 +263,18 @@ public partial class MainPage
 
     View RequestAttachments()
     {
-        var r = Root("Фото й техніка", "2 із 4 · Цей крок можна пропустити.");
+        var r = Root("Додаткові дані", "2 із 4 · Цей крок можна пропустити.");
+        r.Add(Card(LabeledField(
+            "Бюджет · необов’язково",
+            _viewModel.Budget,
+            "",
+            "Вкажіть орієнтовну суму, яку готові витратити.",
+            value => _viewModel.Budget = value,
+            Keyboard.Numeric,
+            "грн",
+            ValidateAmount,
+            allowCharacter: c => InputRules.Digit(c) || c == ' ',
+            maxLength: 14)));
         var photo = new VerticalStackLayout { Spacing = 10 };
         photo.Add(
             new Label
@@ -380,7 +391,7 @@ public partial class MainPage
     {
         var r = Root(
             "Де потрібна допомога?",
-            "3 із 4 · Адреса й необов’язковий бюджет. Час обговорите після вибору майстра."
+            "3 із 4 · Вкажіть адресу, де потрібна допомога."
         );
         AddAddressFields(r);
         var save = new Switch
@@ -398,20 +409,6 @@ public partial class MainPage
                 Padding = new Thickness(16, 4),
                 Children = { save, Body("Зберегти адресу в профілі", 14) },
             }
-        );
-        r.Add(
-            LabeledField(
-                "Бюджет · необов’язково",
-                _viewModel.Budget,
-                "1 500",
-                "Ваш орієнтир, не розрахована вартість.",
-                v => _viewModel.Budget = v,
-                Keyboard.Numeric,
-                "грн",
-                ValidateAmount,
-                allowCharacter: c => InputRules.Digit(c) || c == ' ',
-                maxLength: 14
-            )
         );
         r.Add(
             Card(
@@ -439,7 +436,7 @@ public partial class MainPage
                 }
             )
         );
-        r.Add(CreateButton("Назад до фото й техніки", false, () =>
+        r.Add(CreateButton("Назад до додаткових даних", false, () =>
             _viewModel.CurrentScreen = RequestAttachmentsScreen));
         return r;
     }
@@ -522,7 +519,7 @@ public partial class MainPage
                 })
         );
         r.Add(CreateButton("Змінити адресу", false, () => _viewModel.CurrentScreen = "Address"));
-        r.Add(CreateButton("Змінити опис або додатки", false, () =>
+        r.Add(CreateButton("Змінити опис або додаткові дані", false, () =>
             _viewModel.CurrentScreen = "NewRequest"));
         return r;
     }

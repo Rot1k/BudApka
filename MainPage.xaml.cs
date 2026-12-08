@@ -342,7 +342,7 @@ public partial class MainPage : ContentPage
     View Footer() =>
         _viewModel.CurrentScreen switch
         {
-            "NewRequest" => WorkflowFooter("Далі · фото й техніка", () =>
+            "NewRequest" => WorkflowFooter("Далі · додаткові дані", () =>
             {
                 if (_validateRequestDetails?.Invoke() == true)
                 {
@@ -350,7 +350,13 @@ public partial class MainPage : ContentPage
                 }
             }),
             RequestAttachmentsScreen => WorkflowFooter("Далі · адреса",
-                () => _viewModel.CurrentScreen = "Address",
+                () =>
+                {
+                    if (ValidateFields())
+                    {
+                        _viewModel.CurrentScreen = "Address";
+                    }
+                },
                 () => _viewModel.CurrentScreen = "NewRequest"),
             "Address" => WorkflowFooter("Далі · перевірити заявку", ReviewAddress),
             "ReviewRequest" or "SignIn" or "MasterActivation" => new ContentView
