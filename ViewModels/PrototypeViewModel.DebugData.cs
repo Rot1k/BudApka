@@ -92,9 +92,9 @@ internal sealed partial class PrototypeViewModel
                 title + ". Тестова заявка для перевірки інтерфейсу.", category.Suggestions[0],
                 id % 2 == 0 ? "1500" : "", area, null);
             var order = new RepairOrder(request, $"вул. Тестова, {id - 2000}") { Status = status };
-            if (status == OrderStatus.Submitted)
+            if (status != OrderStatus.Submitted)
             {
-                order.Offers.Clear();
+                order.Offers.Add(CreateDemoOffer(request.Category));
             }
             if (masterId != null)
             {

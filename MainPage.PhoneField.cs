@@ -8,7 +8,7 @@ public partial class MainPage
         return LabeledField(
             "Номер телефону",
             displayed,
-            "66 487 72 62",
+            "",
             "Введіть 9 цифр після +380 або вставте повний номер.",
             _ => { },
             Keyboard.Numeric,

@@ -7,16 +7,12 @@ internal sealed class RepairOrder(RepairRequest request, string exactAddress)
 
     public RepairRequest Request { get; } = request;
     public string ExactAddress { get; } = exactAddress;
-    public OrderStatus Status { get; set; } = OrderStatus.HasResponses;
+    public OrderStatus Status { get; set; } = OrderStatus.Submitted;
     public MasterOffer? SelectedMaster { get; set; }
     public MasterOffer? PreviewedMaster { get; set; }
     public bool IsLocalMasterSelected => SelectedMaster?.Id == PrototypeViewModel.LocalMasterId;
 
-    public List<MasterOffer> Offers { get; } =
-    [
-        new(PrototypeViewModel.DemoMasterId, "Олександр Коваль", request.Category, 8,
-            "Можу взятися за роботу й уточнити деталі.", "1 200 грн", "master_oleksandr.jpg"),
-    ];
+    public List<MasterOffer> Offers { get; } = [];
     public bool MasterReportedCompletion { get; set; }
     public ServiceInvitation? Invitation { get; set; }
     public OrderStatus? StatusBeforeCompletion { get; set; }

@@ -54,6 +54,15 @@ public partial class MainPage : ContentPage
         bool screenChanged = _lastRenderedScreen != screen;
         if (screenChanged)
         {
+            if (BodyHost.Content?.GetVisualTreeDescendants()
+                .OfType<VisualElement>()
+                .FirstOrDefault(view => view.IsFocused && view is ITextInput) is { } focused
+                && focused is ITextInput textInput)
+            {
+                _ = textInput.HideSoftInputAsync(CancellationToken.None);
+                focused.Unfocus();
+            }
+
             TrackNavigation(screen);
             if (screen == "MasterActivation")
             {
@@ -123,6 +132,11 @@ public partial class MainPage : ContentPage
             FontAttributes = FontAttributes.Bold,
             TextColor = ThemeColor("#202823", "#F4F7FB"),
         };
+#if DEBUG || USABILITY_TEST
+        var scenarioGesture = new TapGestureRecognizer { NumberOfTapsRequired = 2 };
+        scenarioGesture.Tapped += async (_, _) => await ShowUsabilityScenariosAsync();
+        title.GestureRecognizers.Add(scenarioGesture);
+#endif
         var sub = new Label
         {
             Text =
@@ -332,14 +346,23 @@ public partial class MainPage : ContentPage
     View Footer() =>
         _viewModel.CurrentScreen switch
         {
-            "NewRequest" => WorkflowFooter("Далі · адреса", () =>
+            "NewRequest" => WorkflowFooter("Далі · додаткові дані", () =>
             {
                 if (_validateRequestDetails?.Invoke() == true)
                 {
-                    _viewModel.CurrentScreen = "Address";
+                    _viewModel.CurrentScreen = RequestAttachmentsScreen;
                 }
             }),
-            "Address" => WorkflowFooter("Перевірити заявку", ReviewAddress),
+            RequestAttachmentsScreen => WorkflowFooter("Далі · адреса",
+                () =>
+                {
+                    if (ValidateFields())
+                    {
+                        _viewModel.CurrentScreen = "Address";
+                    }
+                },
+                () => _viewModel.CurrentScreen = "NewRequest"),
+            "Address" => WorkflowFooter("Далі · перевірити заявку", ReviewAddress),
             "ReviewRequest" or "SignIn" or "MasterActivation" => new ContentView
             {
                 HeightRequest = 0,
@@ -356,7 +379,7 @@ public partial class MainPage : ContentPage
         }
     }
 
-    View WorkflowFooter(string text, Action action)
+    View WorkflowFooter(string text, Action action, Action? goBack = null)
     {
         var grid = new Grid
         {
@@ -366,7 +389,18 @@ public partial class MainPage : ContentPage
         };
         var button = ButtonStyle(text, true);
         BindButtonAction(button, action);
-        grid.Add(button, 0, 0);
+        if (goBack == null)
+        {
+            grid.Add(button);
+        }
+        else
+        {
+            grid.ColumnDefinitions.Add(new(GridLength.Auto));
+            grid.ColumnDefinitions.Add(new(GridLength.Star));
+            grid.ColumnSpacing = 8;
+            grid.Add(CreateButton("Назад", false, goBack), 0, 0);
+            grid.Add(button, 1, 0);
+        }
         return grid;
     }
 

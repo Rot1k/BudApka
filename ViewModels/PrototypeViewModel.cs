@@ -311,7 +311,11 @@ internal sealed partial class PrototypeViewModel : INotifyPropertyChanged
     public string EquipmentModel { get; set; } = "";
     public string EquipmentNotes { get; set; } = "";
     public List<EquipmentRecord> Equipment { get; } =
-        new() { new("Змішувач у ванній", "Сантехніка", "Grohe") };
+#if DEBUG
+        [new("Змішувач у ванній", "Сантехніка", "Grohe")];
+#else
+        [];
+#endif
     public void SetMode(AccountMode mode)
     {
         Mode = mode;

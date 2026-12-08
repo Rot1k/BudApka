@@ -51,8 +51,7 @@ public partial class MainPage
             else if (order != null && _viewModel.Mode == AccountMode.Client
                 && order.Status == OrderStatus.HasResponses)
             {
-                content.Add(CreateButton("Переглянути відповіді", false, () =>
-                    OpenNotification(() => _viewModel.OpenOrder(order, "Responses"))));
+                content.Add(MasterResponsesButton(order, false, () => notification.IsRead = true));
             }
             else if (order != null && _viewModel.CanRespondInWorkArea(order))
             {

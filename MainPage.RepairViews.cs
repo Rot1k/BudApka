@@ -170,7 +170,7 @@ public partial class MainPage
             _viewModel.DraftEquipment = new EquipmentRecord(item.Name,
                 type.IsChecked ? item.Type : "", model.IsChecked ? item.Model : "",
                 notes.IsChecked ? item.Notes : "");
-            _viewModel.CurrentScreen = "NewRequest";
+            _viewModel.CurrentScreen = _equipmentReturnScreen;
         }));
         page.Add(CreateButton("Назад до техніки", false, () =>
             _viewModel.CurrentScreen = "Equipment"));

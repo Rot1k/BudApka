@@ -4,6 +4,7 @@ namespace BudApka;
 
 public partial class MainPage
 {
+    private const string RequestAttachmentsScreen = "RequestAttachments";
     Func<bool>? _validateRequestDetails;
 
     View Home()
@@ -12,6 +13,12 @@ public partial class MainPage
             "Майстер для вашого дому",
             "Опишіть проблему своїми словами. Ви самі оберете, кому довірити ремонт."
         );
+        r.Add(CreateButton(
+            _viewModel.HasRequestDraft ? "Продовжити заявку" : "Створити заявку",
+            true,
+            () => _viewModel.CurrentScreen = "NewRequest",
+            "plus"
+        ));
 #if DEBUG
         if (!_viewModel.HasDebugData)
         {
@@ -25,12 +32,6 @@ public partial class MainPage
         resetButton.HorizontalOptions = LayoutOptions.Start;
         r.Add(resetButton);
 #endif
-        r.Add(CreateButton(
-            _viewModel.HasRequestDraft ? "Продовжити заявку" : "Створити заявку",
-            true,
-            () => _viewModel.CurrentScreen = "NewRequest",
-            "plus"
-        ));
         if (_viewModel.HasOrder)
         {
             r.Add(CreateButton("Мої замовлення", false, () =>
@@ -87,40 +88,6 @@ public partial class MainPage
                 Content = how,
             }
         );
-        var equipment = new VerticalStackLayout { Spacing = 10 };
-        equipment.Add(
-            new Label
-            {
-                Text = "Моя техніка",
-                FontFamily = "Manrope",
-                FontSize = 18,
-                FontAttributes = FontAttributes.Bold,
-                TextColor = ThemeColor("#202823", "#F4F7FB"),
-            }
-        );
-        equipment.Add(
-            Body(
-                "Збережіть дані приладу, якщо це зручно. Паспорт не потрібен для створення заявки."
-            )
-        );
-        equipment.Add(
-            CreateButton("Переглянути техніку", false, () =>
-            {
-                _equipmentReturnScreen = "Home";
-                _viewModel.CurrentScreen = "Equipment";
-            })
-        );
-        r.Add(
-            new Border
-            {
-                BackgroundColor = ThemeColor("#FFFFFF", "#202833"),
-                Stroke = ThemeColor("#E3E7DF", "#344151"),
-                StrokeThickness = 1,
-                StrokeShape = new RoundRectangle { CornerRadius = 16 },
-                Padding = 16,
-                Content = equipment,
-            }
-        );
         r.Add(Body("Точну адресу побачить лише обраний майстер.", 14, true));
         return r;
     }
@@ -153,7 +120,7 @@ public partial class MainPage
     {
         var r = Root(
             "Що сталося?",
-            "1 із 3 · Категорія й симптоми. Не знаєте точної назви — оберіть найближчий варіант."
+            "1 із 4 · Оберіть категорію й опишіть проблему."
         );
         _viewModel.HasRequestDraft = true;
         var categoryRows = new Dictionary<string, Action<bool>>();
@@ -218,109 +185,6 @@ public partial class MainPage
         };
         problem.Add(description);
         r.Add(Card(problem));
-        var photo = new VerticalStackLayout { Spacing = 10 };
-        photo.Add(
-            new Label
-            {
-                Text = "Фото · необов’язково",
-                FontFamily = "Inter",
-                FontSize = 14,
-                FontAttributes = FontAttributes.Bold,
-                TextColor = ThemeColor("#202823", "#F4F7FB"),
-            }
-        );
-        bool hasPhoto = !string.IsNullOrEmpty(_viewModel.PhotoPath);
-        if (hasPhoto)
-        {
-            photo.Add(new Image
-            {
-                Source = ImageSource.FromFile(_viewModel.PhotoPath),
-                HeightRequest = 120,
-                Aspect = Aspect.AspectFit,
-            });
-        }
-        photo.Add(CreateAsyncButton(hasPhoto ? "Замінити фото" : "Додати фото", false, async () =>
-        {
-            try
-            {
-                var files = await MediaPicker.Default.PickPhotosAsync();
-                var file = files.FirstOrDefault();
-                if (file != null && BodyHost.Content is ScrollView { Content: var content }
-                    && content == r)
-                {
-                    _viewModel.PhotoPath = await _stateStore.ImportPhotoAsync(file);
-                    _viewModel.NotifyAll();
-                }
-            }
-            catch (Exception exception) when (exception is FeatureNotSupportedException
-                or PermissionException or IOException or UnauthorizedAccessException)
-            {
-                await DisplayAlertAsync(
-                    "Фото не додано",
-                    "Перевірте доступ до фото або продовжте заявку без фото.",
-                    "Готово");
-            }
-        }, "photo"));
-        if (hasPhoto)
-        {
-            photo.Add(CreateButton("Прибрати фото", false, () =>
-            {
-                _viewModel.PhotoPath = "";
-                _viewModel.NotifyAll();
-            }));
-        }
-        r.Add(
-            new Border
-            {
-                BackgroundColor = ThemeColor("#FFFFFF", "#202833"),
-                Stroke = ThemeColor("#E3E7DF", "#344151"),
-                StrokeThickness = 1,
-                StrokeShape = new RoundRectangle { CornerRadius = 16 },
-                Padding = 16,
-                Content = photo,
-            }
-        );
-        var equipment = new VerticalStackLayout
-        {
-            Spacing = 8,
-            Children =
-            {
-                new Label
-                {
-                    Text = "Дані техніки · необов’язково",
-                    FontFamily = "Inter",
-                    FontSize = 14,
-                    FontAttributes = FontAttributes.Bold,
-                    TextColor = ThemeColor("#202823", "#F4F7FB"),
-                },
-                Body(EquipmentSummary(_viewModel.DraftEquipment), 14, true),
-                CreateButton(_viewModel.DraftEquipment == null ? "Прикріпити паспорт"
-                    : "Замінити паспорт", false, () =>
-                {
-                    _equipmentReturnScreen = "NewRequest";
-                    _viewModel.CurrentScreen = "Equipment";
-                }),
-            },
-        };
-        if (_viewModel.DraftEquipment != null)
-        {
-            equipment.Add(CreateButton("Від’єднати паспорт", false, () =>
-            {
-                _viewModel.DraftEquipment = null;
-                _viewModel.NotifyAll();
-            }));
-        }
-        r.Add(
-            new Border
-            {
-                BackgroundColor = ThemeColor("#FFFFFF", "#202833"),
-                Stroke = ThemeColor("#E3E7DF", "#344151"),
-                StrokeThickness = 1,
-                StrokeShape = new RoundRectangle { CornerRadius = 16 },
-                Padding = 16,
-                Content = equipment,
-            }
-        );
         _validateRequestDetails = ValidateRequestDetails;
         return r;
 
@@ -403,11 +267,137 @@ public partial class MainPage
         }
     }
 
+    View RequestAttachments()
+    {
+        var r = Root("Додаткові дані", "2 із 4 · Цей крок можна пропустити.");
+        r.Add(Card(LabeledField(
+            "Бюджет · необов’язково",
+            _viewModel.Budget,
+            "",
+            "Вкажіть орієнтовну суму, яку готові витратити.",
+            value => _viewModel.Budget = value,
+            Keyboard.Numeric,
+            "грн",
+            ValidateAmount,
+            allowCharacter: c => InputRules.Digit(c) || c == ' ',
+            maxLength: 14)));
+        var photo = new VerticalStackLayout { Spacing = 10 };
+        photo.Add(
+            new Label
+            {
+                Text = "Фото · необов’язково",
+                FontFamily = "Inter",
+                FontSize = 14,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = ThemeColor("#202823", "#F4F7FB"),
+            }
+        );
+        bool hasPhoto = !string.IsNullOrEmpty(_viewModel.PhotoPath);
+        if (hasPhoto)
+        {
+            photo.Add(new Image
+            {
+                Source = ImageSource.FromFile(_viewModel.PhotoPath),
+                HeightRequest = 120,
+                Aspect = Aspect.AspectFit,
+            });
+        }
+        photo.Add(CreateAsyncButton(hasPhoto ? "Замінити фото" : "Додати фото", false, async () =>
+        {
+            try
+            {
+                var files = await MediaPicker.Default.PickPhotosAsync();
+                var file = files.FirstOrDefault();
+                if (file != null && BodyHost.Content is ScrollView { Content: var content }
+                    && content == r)
+                {
+                    string path = await _stateStore.ImportPhotoAsync(file);
+                    if (BodyHost.Content is ScrollView scroll && scroll.Content == r)
+                    {
+                        _viewModel.PhotoPath = path;
+                        _viewModel.NotifyAll();
+                    }
+                }
+            }
+            catch (Exception exception) when (exception is FeatureNotSupportedException
+                or PermissionException or IOException or UnauthorizedAccessException)
+            {
+                await DisplayAlertAsync(
+                    "Фото не додано",
+                    "Перевірте доступ до фото або продовжте заявку без фото.",
+                    "Готово");
+            }
+        }, "photo"));
+        if (hasPhoto)
+        {
+            photo.Add(CreateButton("Прибрати фото", false, () =>
+            {
+                _viewModel.PhotoPath = "";
+                _viewModel.NotifyAll();
+            }));
+        }
+        r.Add(
+            new Border
+            {
+                BackgroundColor = ThemeColor("#FFFFFF", "#202833"),
+                Stroke = ThemeColor("#E3E7DF", "#344151"),
+                StrokeThickness = 1,
+                StrokeShape = new RoundRectangle { CornerRadius = 16 },
+                Padding = 16,
+                Content = photo,
+            }
+        );
+        var equipment = new VerticalStackLayout
+        {
+            Spacing = 8,
+            Children =
+            {
+                new Label
+                {
+                    Text = "Дані техніки · необов’язково",
+                    FontFamily = "Inter",
+                    FontSize = 14,
+                    FontAttributes = FontAttributes.Bold,
+                    TextColor = ThemeColor("#202823", "#F4F7FB"),
+                },
+                Body(_viewModel.DraftEquipment is { } attached
+                    ? EquipmentSummary(attached)
+                    : "Можете перейти до адреси без даних приладу.", 14, true),
+                CreateButton(_viewModel.DraftEquipment == null ? "Обрати свій прилад"
+                    : "Замінити прилад", false, () =>
+                {
+                    _equipmentReturnScreen = RequestAttachmentsScreen;
+                    _viewModel.CurrentScreen = "Equipment";
+                }),
+            },
+        };
+        if (_viewModel.DraftEquipment != null)
+        {
+            equipment.Add(CreateButton("Від’єднати паспорт", false, () =>
+            {
+                _viewModel.DraftEquipment = null;
+                _viewModel.NotifyAll();
+            }));
+        }
+        r.Add(
+            new Border
+            {
+                BackgroundColor = ThemeColor("#FFFFFF", "#202833"),
+                Stroke = ThemeColor("#E3E7DF", "#344151"),
+                StrokeThickness = 1,
+                StrokeShape = new RoundRectangle { CornerRadius = 16 },
+                Padding = 16,
+                Content = equipment,
+            }
+        );
+        return r;
+    }
+
     View Address()
     {
         var r = Root(
             "Де потрібна допомога?",
-            "2 із 3 · Адреса й необов’язковий бюджет. Час обговорите після вибору майстра."
+            "3 із 4 · Вкажіть адресу, де потрібна допомога."
         );
         AddAddressFields(r);
         var save = new Switch
@@ -425,20 +415,6 @@ public partial class MainPage
                 Padding = new Thickness(16, 4),
                 Children = { save, Body("Зберегти адресу в профілі", 14) },
             }
-        );
-        r.Add(
-            LabeledField(
-                "Бюджет · необов’язково",
-                _viewModel.Budget,
-                "1 500",
-                "Ваш орієнтир, не розрахована вартість.",
-                v => _viewModel.Budget = v,
-                Keyboard.Numeric,
-                "грн",
-                ValidateAmount,
-                allowCharacter: c => InputRules.Digit(c) || c == ' ',
-                maxLength: 14
-            )
         );
         r.Add(
             Card(
@@ -466,14 +442,14 @@ public partial class MainPage
                 }
             )
         );
-        r.Add(CreateButton("Назад до опису", false, () =>
-            _viewModel.CurrentScreen = "NewRequest"));
+        r.Add(CreateButton("Назад до додаткових даних", false, () =>
+            _viewModel.CurrentScreen = RequestAttachmentsScreen));
         return r;
     }
 
     View ReviewRequest()
     {
-        var r = Root("Усе правильно?", "3 із 3 · Перевірка перед надсиланням.");
+        var r = Root("Усе правильно?", "4 із 4 · Перевірка перед надсиланням.");
         var draft = new VerticalStackLayout
         {
             Spacing = 8,
@@ -549,19 +525,25 @@ public partial class MainPage
                 })
         );
         r.Add(CreateButton("Змінити адресу", false, () => _viewModel.CurrentScreen = "Address"));
-        r.Add(CreateButton("Змінити опис", false, () => _viewModel.CurrentScreen = "NewRequest"));
+        r.Add(CreateButton("Змінити опис або додаткові дані", false, () =>
+            _viewModel.CurrentScreen = "NewRequest"));
         return r;
     }
 
     View SignIn()
     {
+#if DEBUG
         var r = Root("Збережімо вашу заявку", "Чернетка залишиться на місці після входу.");
+#else
+        var r = Root("Телефон для заявки", "Вкажіть номер, за яким з вами можна зв’язатися.");
+#endif
         r.Add(PhoneField(_viewModel.Phone, value => _viewModel.Phone = value, required: true));
+#if DEBUG
         r.Add(
             LabeledField(
                 "Демо-код",
                 _viewModel.Code,
-                "1234",
+                "",
                 "Для демонстрації введіть 1234.",
                 v => _viewModel.Code = v,
                 Keyboard.Numeric,
@@ -571,6 +553,7 @@ public partial class MainPage
             )
         );
         r.Add(Body("Демонстраційний вхід: реальне SMS не надсилається.", 14, true));
+#endif
         r.Add(
             Card(
                 new VerticalStackLayout
@@ -645,7 +628,12 @@ public partial class MainPage
         }
 
 
-        var r = Root("Заявку створено", "Можна переглянути демонстраційні відповіді майстрів.");
+        bool hasResponses = order.Status == OrderStatus.HasResponses && order.Offers.Count > 0;
+        var r = Root("Заявку створено",
+            hasResponses ? null : "Відповіді з’являться в розділі «Заявки».");
+        r.Add(hasResponses
+            ? MasterResponsesButton(order, true)
+            : CreateButton("До моїх замовлень", true, () => _viewModel.CurrentScreen = "Orders"));
         var status = new VerticalStackLayout
         {
             Spacing = 8,
@@ -675,39 +663,52 @@ public partial class MainPage
                 Content = status,
             }
         );
-        r.Add(
-            Card(
-                new VerticalStackLayout
-                {
-                    Spacing = 8,
-                    Children =
-                    {
-                        new Label
-                        {
-                            Text = "Ви обираєте самі",
-                            FontFamily = "Manrope",
-                            FontSize = 18,
-                            FontAttributes = FontAttributes.Bold,
-                            TextColor = ThemeColor("#202823", "#F4F7FB"),
-                        },
-                        Body(
-                            string.Join(
-                                " ",
-                                "Порівняйте відповіді, профілі та оцінки майстрів.",
-                                "Автопризначення немає."
-                            )
-                        ),
-                    },
-                }
-            )
-        );
         AddServiceRecommendations(r, order);
-        r.Add(
-            CreateButton("Переглянути пропозиції", true, () =>
-                _viewModel.OpenOrder(order, "Responses")
-            )
-        );
         return r;
+    }
+
+    View MasterResponsesButton(RepairOrder order, bool primary, Action? beforeOpen = null)
+    {
+        const string title = "Відповіді майстрів";
+        int count = order.Offers.Count;
+        string countText = count.ToString();
+        var button = CreateButton(title, primary, () =>
+        {
+            beforeOpen?.Invoke();
+            _viewModel.OpenOrder(order, "Responses");
+        });
+        SemanticProperties.SetDescription(button, $"{title}, кількість: {countText}");
+
+        var badge = new Border
+        {
+            BackgroundColor = primary
+                ? ThemeColor("#202823", "#202823")
+                : ThemeColor("#FFF5D6", "#3B3423"),
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 14 },
+            MinimumWidthRequest = 28,
+            MinimumHeightRequest = 28,
+            Padding = new Thickness(6, 0),
+            Margin = new Thickness(0, 0, 14, 0),
+            HorizontalOptions = LayoutOptions.End,
+            VerticalOptions = LayoutOptions.Center,
+            InputTransparent = true,
+            Content = new Label
+            {
+                Text = countText,
+                FontFamily = "Inter",
+                FontSize = 13,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = primary ? Colors.White : ThemeColor("#202823", "#FFD789"),
+                HorizontalTextAlignment = TextAlignment.Center,
+                VerticalTextAlignment = TextAlignment.Center,
+            },
+        };
+        AutomationProperties.SetExcludedWithChildren(badge, true);
+
+        // Reserve room for the badge without narrowing the native button's tap target.
+        button.Padding = new Thickness(16, 0, Math.Max(28, countText.Length * 10 + 12) + 22, 0);
+        return new Grid { Children = { button, badge } };
     }
 
     View Responses()

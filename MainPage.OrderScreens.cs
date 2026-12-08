@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace BudApka;
@@ -7,8 +8,8 @@ public partial class MainPage
     private string _completionReturnScreen = "Orders";
 
     // Drafts keep the order's current visit untouched until it is recorded or confirmed.
-    DateTime _visitDateDraft = DateTime.Today;
-    string _visitWindowDraft = "";
+    private DateTime? _visitDateDraft;
+    private string _visitWindowDraft = "";
 
     void StartVisitDraft()
     {
@@ -17,8 +18,11 @@ public partial class MainPage
             return;
         }
 
-        _visitDateDraft = order.VisitDate < DateTime.Today ? DateTime.Today : order.VisitDate;
-        _visitWindowDraft = order.VisitWindow;
+        bool hasRecordedVisit = order.RecordedVisitText.Length > 0;
+        _visitDateDraft = hasRecordedVisit && order.VisitDate >= DateTime.Today
+            ? order.VisitDate
+            : null;
+        _visitWindowDraft = hasRecordedVisit ? order.VisitWindow : "";
     }
 
     View Visit()
@@ -38,14 +42,14 @@ public partial class MainPage
         var r = proposing
             ? Root(rescheduling ? "Перенести візит" : "Запропонувати час візиту",
                 "Чинний час не зміниться, доки співрозмовник не підтвердить новий.")
-            : Root("Запишіть обговорений час",
-                "Це зручна нотатка після чату, не формальний контракт.");
+            : Root("Збережіть час візиту",
+                "Виберіть дату й час, про які домовилися в чаті.");
         if (rescheduling)
         {
             r.Add(Body("Чинний час: " + order.RecordedVisitText, 14, true));
         }
 
-        r.Add(Body("Дата", 14));
+        r.Add(Body("Оберіть дату", 14));
         var datePicker = new DatePicker
         {
             Date = _visitDateDraft,
@@ -55,7 +59,8 @@ public partial class MainPage
             TextColor = ThemeColor("#202823", "#F4F7FB"),
             BackgroundColor = ThemeColor("#FFFFFF", "#202833"),
         };
-        datePicker.DateSelected += (_, e) => _visitDateDraft = e.NewDate ?? DateTime.Today;
+        SemanticProperties.SetDescription(datePicker, "Дата візиту");
+        datePicker.DateSelected += (_, e) => _visitDateDraft = e.NewDate;
         r.Add(
             new Border
             {
@@ -83,21 +88,32 @@ public partial class MainPage
             r.Add(Card(VisitOrderDetails(order)));
         }
 
-        r.Add(CreateButton(proposing ? "Надіслати пропозицію" : "Зберегти деталі візиту", true,
-            () =>
+        r.Add(CreateAsyncButton(proposing ? "Надіслати пропозицію" : "Зберегти час візиту",
+            true, async () =>
             {
+                if (_visitDateDraft is not { } date || date.Date < DateTime.Today)
+                {
+                    await DisplayAlertAsync("Дата візиту", "Оберіть дату візиту.", "Гаразд");
+                    return;
+                }
+
                 if (!ValidateFields())
                 {
                     return;
                 }
 
+                string window = _visitWindowDraft.Trim();
                 if (proposing)
                 {
-                    _viewModel.ProposeVisit(order, _visitDateDraft, _visitWindowDraft);
+                    _viewModel.ProposeVisit(order, date, window);
                 }
-                else
+                else if (await DisplayAlertAsync(
+                    "Зберегти час візиту?",
+                    date.ToString("dddd, d MMMM yyyy", CultureInfo.GetCultureInfo("uk-UA"))
+                        + Environment.NewLine + window,
+                    "Зберегти", "Змінити"))
                 {
-                    _viewModel.RecordVisit(order, _visitDateDraft, _visitWindowDraft);
+                    _viewModel.RecordVisit(order, date, window);
                 }
             }));
         r.Add(CreateButton("Повернутися до чату", false, () => _viewModel.CurrentScreen = "Chat"));
@@ -252,7 +268,11 @@ public partial class MainPage
             r.Add(OrderCard(order, AccountMode.Client));
         }
 
-        if (!AddDemoHistory(r, filter) && orders.Length == 0)
+        bool hasOrders = orders.Length > 0;
+#if DEBUG
+        hasOrders |= AddDemoHistory(r, filter);
+#endif
+        if (!hasOrders)
         {
             AddOrderEmptyState(r, filter);
         }
@@ -362,7 +382,11 @@ public partial class MainPage
             r.Add(OrderCard(order, AccountMode.Master));
         }
 
-        if (!AddDemoHistory(r, filter) && orders.Length == 0)
+        bool hasOrders = orders.Length > 0;
+#if DEBUG
+        hasOrders |= AddDemoHistory(r, filter);
+#endif
+        if (!hasOrders)
         {
             AddOrderEmptyState(r, filter);
         }
@@ -411,6 +435,12 @@ public partial class MainPage
         {
             content.Add(Body(order.RecordedVisitText, 14, true));
         }
+        else if (_viewModel.CanRecordVisit(order))
+        {
+            content.Add(Body("Час візиту ще не збережено.", 14, true));
+            content.Add(CreateButton("Зберегти час візиту", true, () =>
+                _viewModel.OpenOrder(order, "VisitDetails"), "calendar"));
+        }
 
         if (_viewModel.CanChat(order) && PrototypeViewModel.HasPendingVisitProposal(order)
             && order.VisitProposal is { } proposal)
@@ -440,8 +470,7 @@ public partial class MainPage
 
         if (client && order.Status == OrderStatus.HasResponses)
         {
-            content.Add(CreateButton("Переглянути відповіді", true, () =>
-                _viewModel.OpenOrder(order, "Responses")));
+            content.Add(MasterResponsesButton(order, true));
         }
 
         if (_viewModel.CanChat(order))
@@ -479,6 +508,7 @@ public partial class MainPage
         return Card(content);
     }
 
+#if DEBUG
     bool AddDemoHistory(VerticalStackLayout page, OrderFilter filter)
     {
         bool visible = false;
@@ -501,6 +531,7 @@ public partial class MainPage
         }
         return visible;
     }
+#endif
 
     void AddOrderEmptyState(VerticalStackLayout page, OrderFilter filter)
     {
